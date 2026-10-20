@@ -1,0 +1,19 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  macos:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release "-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64"
+      - name: Build
+        run: cmake --build build --config Release --parallel
+      - name: Package
+        run: |
+          mkdir out
+          cp -R build/TapeRecorder_artefacts/Release/AU/*.component out/ || true
+          cp -R build/TapeRecorder_artefacts/Release/VST3/*.vst3 out/ || true
+          cp -R build/TapeRecorder_artefacts/Release/Standalone/*.app out/ || true
+      - uses: actions/upload-artifact@v4
+        with: { name: TapeRecorder-macOS, path: out }
